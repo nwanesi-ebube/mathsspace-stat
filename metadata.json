@@ -1,0 +1,6 @@
+{
+  "name": "MathSpace Studio",
+  "description": "An offline-first mathematics workspace for teachers and students featuring Graph, Data, Writing, and Reference studios.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

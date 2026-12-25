@@ -1,0 +1,219 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * MathSpace Studio Design System Tokens
+ * Single source of truth for colours, 4 px spacing scale, type, radius, and layers.
+ */
+:root {
+  /* Colour tokens — Exercise Book (light default) */
+  --color-background: #f7f9fb;
+  --color-surface: #ffffff;
+  --color-text: #1b2430;
+  --color-muted-text: #4a5868;
+  --color-primary: #1f4e8c;
+  --color-primary-text: #ffffff;
+  --color-secondary: #3a6073;
+  --color-accent: #b93a30;
+  --color-accent-text: #ffffff;
+  --color-highlight: #f2c14e;
+  --color-highlight-text: #1b2430;
+  --color-sidebar: #eff3f6;
+  --color-toolbar: #ffffff;
+  --color-graph-bg: #ffffff;
+  --color-grid: #9cc5bf;
+  --color-page: #ffffff;
+  --color-border: #d5dde5;
+  --color-strong-border: #9eb0c0;
+  --color-hover-surface: #e7eef3;
+
+  /* 4 px spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Dynamic density tokens (updated by Settings) */
+  --density-control-py: 8px;
+  --density-panel-pad: 20px;
+  --density-gap: 16px;
+  --density-row-height: 40px;
+
+  /* Typography tokens */
+  --font-sans: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+  --font-size-base: 15px;
+  --ui-scale: 1;
+  --toolbar-icon-size: 20px;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+
+  /* Corner radius tokens — focused desktop software */
+  --radius-control: 4px;
+  --radius-panel: 6px;
+
+  /* Layer tokens */
+  --z-base: 0;
+  --z-panel: 10;
+  --z-header: 20;
+  --z-drawer: 40;
+  --z-menu: 50;
+  --z-dialog: 60;
+  --z-toast: 70;
+
+  /* Touch & sizing guarantees */
+  --touch-target: 44px;
+}
+
+:root.dark {
+  /* Colour tokens — Chalkboard (dark) */
+  --color-background: #18231f;
+  --color-surface: #22312b;
+  --color-text: #ecf1ea;
+  --color-muted-text: #b7c7be;
+  --color-primary: #8fc1ff;
+  --color-primary-text: #111b24;
+  --color-secondary: #9bc4b2;
+  --color-accent: #ff8f80;
+  --color-accent-text: #1a1210;
+  --color-highlight: #e8c468;
+  --color-highlight-text: #18231f;
+  --color-sidebar: #141d1a;
+  --color-toolbar: #1e2b26;
+  --color-graph-bg: #1b2823;
+  --color-grid: #3f5b52;
+  --color-page: #22312b;
+  --color-border: #334a42;
+  --color-strong-border: #4e6e62;
+  --color-hover-surface: #2a3d36;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-background);
+    color: var(--color-text);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+
+  :root.dark body {
+    letter-spacing: 0.01em;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  table,
+  th,
+  td {
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="color"] {
+    cursor: pointer;
+    border: 1px solid var(--color-strong-border);
+    border-radius: var(--radius-control);
+    padding: 2px;
+    background-color: var(--color-surface);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.exercise-grid-surface {
+  background-color: var(--color-graph-bg);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--color-grid) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-grid) 45%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.lined-page-surface {
+  background-color: var(--color-page);
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(100% - 1px),
+    color-mix(in srgb, var(--color-grid) 42%, transparent) 1px
+  );
+  background-size: 100% 28px;
+}
+
+.control-surface {
+  border-radius: var(--radius-control);
+}
+
+.panel-surface {
+  border-radius: var(--radius-panel);
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: var(--space-3);
+  z-index: var(--z-toast);
+  background-color: var(--color-primary);
+  color: var(--color-primary-text);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  font-weight: 700;
+  text-decoration: none;
+  min-height: var(--touch-target);
+  display: inline-flex;
+  align-items: center;
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+}
+
+.app-transition {
+  transition-property: background-color, border-color, color, opacity, transform;
+  transition-duration: 140ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,35 @@
+export type {
+  MediaAnnotationStore,
+  MediaClassification,
+  MediaLabel,
+  MediaPoint,
+  MediaToolId,
+  MediaTransform,
+  ReferenceMediaKind,
+} from './types.ts';
+export {
+  ACCEPTED_REFERENCE_INPUT,
+  LARGE_MEDIA_WARNING_BYTES,
+  MAX_MEDIA_ZOOM,
+  MIN_MEDIA_ZOOM,
+  PLAYBACK_SPEEDS,
+} from './types.ts';
+export {
+  clampMediaZoom,
+  classifyReferenceMedia,
+  computeMediaFitZoom,
+  countMediaAnnotations,
+  createEmptyMediaAnnotations,
+  formatMediaTime,
+  getImageToViewMatrix,
+  getTransformedDimensions,
+  imageToViewPoint,
+  isStorageQuotaError,
+  normaliseMediaTransform,
+  rotateMediaCcw,
+  rotateMediaCw,
+  sanitiseMediaAnnotations,
+  toggleFlipH,
+  toggleFlipV,
+  viewToImagePoint,
+} from './geometry.ts';
