@@ -160,6 +160,10 @@ export function ReferenceStudio() {
 
   // Document & media loading state
   const [pdfDoc, setPdfDoc] = useState<PDFDocumentProxy | null>(null);
+  const pdfDocRef = useRef<PDFDocumentProxy | null>(null);
+  useEffect(() => {
+    pdfDocRef.current = pdfDoc;
+  }, [pdfDoc]);
   const [mediaBlobUrl, setMediaBlobUrl] = useState<string | null>(null);
   const [defaultPageSizePt, setDefaultPageSizePt] = useState<{ w: number; h: number }>({
     w: 595.28,
@@ -414,10 +418,9 @@ export function ReferenceStudio() {
 
   useEffect(() => {
     return () => {
-      setPdfDoc((prev) => {
-        void destroyPdfDocument(prev);
-        return null;
-      });
+      const current = pdfDocRef.current;
+      pdfDocRef.current = null;
+      void destroyPdfDocument(current);
     };
   }, []);
 

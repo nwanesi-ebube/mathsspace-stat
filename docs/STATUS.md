@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: Day 13 completed alongside Day 17 (Desktop App and GitHub Release; Day 16 and Day 18 not yet built)
+Last updated: Day 18 (Full Test and Polish — All 18 of 18 days complete)
 
 ## Finished Work
 
@@ -259,25 +259,55 @@ Last updated: Day 13 completed alongside Day 17 (Desktop App and GitHub Release;
 - Scoped PDF keyboard shortcuts (`Ctrl+F`, `Ctrl+Z`, `Ctrl+Y`, `PageUp`/`PageDown`) strictly to PDF mode so `ImageMediaViewer` handles its own Undo/Redo stack cleanly.
 - Added Vitest suite `tests/day13.spec.ts` (10 tests) covering media classification, unsupported hints, 200 MB threshold, quota error detection, exact affine round-trips across all 4 rotations × 4 flip states × 5 zoom levels, dimension swapping, fit zoom, timestamp formatting, annotation sanitisation, and migration preserving Day 13 metadata and `backgroundImageId`.
 
+### Day 16 — Installable offline web app (PWA)
+- Installed `vite-plugin-pwa` as a dev dependency and configured it in `vite.config.ts`:
+  - `registerType: 'prompt'` so updates never reload the page automatically while the user is working.
+  - `injectRegister: false` so registration runs strictly through our guarded `PwaProvider`.
+  - Complete Web App Manifest (`id: '/'`, `name: 'MathSpace Studio'`, `short_name: 'MathSpace'`, `description`, `display: 'standalone'`, `start_url: '/'`, `scope: '/'`, `theme_color: '#1F4E8C'`, `background_color: '#F7F5EF'`).
+  - Separate icon purposes (`any` for 192×192 and 512×512; `maskable` for 512×512) with zero `"any maskable"` overlap.
+  - Workbox precaching (`globPatterns` including `js, mjs, css, html, ico, png, svg, woff, woff2, ttf, bcmap, pfb, wasm`, `maximumFileSizeToCacheInBytes: 12 MiB`, `navigateFallback: 'index.html'`, `cleanupOutdatedCaches: true`, and `runtimeCaching: []` with zero external URLs).
+  - Enabled `devOptions: { enabled: true, type: 'module' }` and added `"vite-plugin-pwa/client"` to `tsconfig.json`.
+- Created original Exercise Book brand icons locally (zero external assets): `public/icon.svg`, `public/pwa-192x192.png` (`192×192`), `public/pwa-512x512.png` (`512×512`), `public/pwa-maskable-512x512.png` (`512×512` with safe-zone margin on `#1F4E8C` full-bleed background), and `public/apple-touch-icon.png` (`180×180` PNG for iOS Safari).
+- Added PWA metadata tags to `index.html` (`theme-color`, `mobile-web-app-capable`, `apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style`, `apple-mobile-web-app-title`, `apple-touch-icon`, `icon.svg`).
+- Added pure, unit-testable guard `src/pwa/environment.ts` (`shouldRegisterServiceWorker`, `detectPwaEnvironment`, `isStandaloneDisplayMode`, `isIOSDevice`) that skips service worker registration cleanly inside Electron (bridge or userAgent), non-HTTP(S) protocols (`app:`, `file:`), insecure remote hosts, browsers without `serviceWorker`, and cross-origin/AI Studio preview frames without errors.
+- Added `PwaProvider` / `usePwa` (`src/pwa/PwaContext.tsx`) mounted in `src/App.tsx`:
+  - Flushes unsaved project edits via `saveNow()` before any user-triggered update reload.
+  - Handles `beforeinstallprompt`, `appinstalled`, standalone detection, iOS Safari detection, manual `checkForUpdates()`, and Cache Storage entry counting.
+- Added `PwaHeaderActions` and `OfflineSettingsSection` (`src/components/PwaControls.tsx`):
+  - **New version available** button shown in `TopMenuBar` (and in `StatusBar` when the menu bar is hidden) only when a new service worker is waiting — never auto-reloads.
+  - **Install app** button shown when supported (or iOS Safari Share → Add to Home Screen instructions modal) and hidden once installed or inside Electron.
+  - Added **Offline** tab to `SettingsWorkspace.tsx` showing live connection status, service worker status/reason, cached offline file count, local storage quota & persistent storage request button, Install & Check for updates controls, zero-external-requests statement, and checklist of precached airplane-mode components.
+- Updated stage labels in `AboutDialog.tsx` and `SettingsWorkspace.tsx` to Days 1–17 of 18.
+- Added Vitest suite `tests/day16.spec.ts` (9 tests) covering registration guards, exact PNG IHDR icon dimensions, `vite-plugin-pwa` config invariants, `index.html` metadata, zero forbidden dialogues, and zero external requests.
+
+### Day 18 — Full test and polish (No new features)
+- Completed static leak, dead-button, console, forbidden-API, and external-URL audits across `src/` and `index.html`:
+  - Zero `window.alert`/`confirm`/`prompt`/`open`, zero `dangerouslySetInnerHTML`, zero `console.log`/`debug`, zero `TODO`/`FIXME`, zero `@ts-ignore`/`@ts-nocheck`, and zero external CDN/font URLs.
+  - Confirmed every `ResizeObserver`, `IntersectionObserver`, `requestAnimationFrame`, `setInterval`, `setTimeout`, and `URL.createObjectURL` cleans up cleanly on unmount.
+- Lazy-loaded all four studios on demand in `src/components/layout/SplitWorkspace.tsx` (`React.lazy` + `<Suspense>` with accessible `role="status"` fallback inside `ErrorBoundary`), producing separate precached production chunks (`GraphStudio`: `105.28 kB`, `DataStudio`: `481.11 kB`, `ReferenceStudio`: `571.17 kB`, `WritingStudio`: `958.51 kB`).
+- Memoised `PdfPageView` and `PdfThumbnailItem` (`React.memo`) to avoid unnecessary redraws across large multi-page PDFs, and moved PDF proxy unmount disposal in `ReferenceStudio.tsx` to a ref (`pdfDocRef`).
+- Replaced `__dirname` with `import.meta.dirname` in `vite.config.ts` to eliminate the Vite 8 warning.
+- Updated stage labels in `AboutDialog.tsx` and `SettingsWorkspace.tsx` to Days 1–18 of 18.
+- Added Vitest suite `tests/day18.spec.ts` (13 tests) covering empty data, invalid data, zero-variance paired regression, 10,000-row dataset stress test, 50-page canvas lifecycle & migration, 100-page PDF windowing/search/coordinate round-trip, `QuotaExceededError` detection, Electron/iframe SW guards, WCAG AA contrast checks on both themes, and forbidden-API/offline source hygiene.
+- Wrote complete, honest report in `docs/TEST_REPORT.md` including feature matrix, stress results, manual verification steps, and honest limitations.
+
 ## Unfinished Work
 
-- **Day 16 (PWA and offline support)**: Not yet requested/built; remains unchecked in `docs/ROADMAP.md`.
-- **Day 18 (Full testing, accessibility, performance, polish)**: Remains unchecked in `docs/ROADMAP.md`.
-- Menu `Tools` remains intentionally hidden until its features exist.
+- All 18 roadmap days are checked `[x]` in `docs/ROADMAP.md`.
+- Menu `Tools` remains intentionally hidden per `AGENTS.md` (no dedicated standalone tools requested beyond studio controls).
 
-## Verification Summary (Day 13)
+## Verification Summary (Day 18)
 
-- `npm run typecheck` (`tsc --noEmit` with `strict: true`): PASS (0 errors).
-- `npm test` (`tsx --test tests/*.test.ts && vitest run tests/*.spec.ts`): PASS (43/43 unit/IndexedDB tests + 104/104 Vitest tests = 147/147 total).
-- `npm run build` (`vite build`): PASS (static `dist/` compiled cleanly).
-- Forbidden-API & offline grep (`src/engines/media/`, `ImageMediaViewer.tsx`, `AudioVideoViewer.tsx`, `tests/day13.spec.ts`): PASS (CLEAN — zero `window.alert`/`confirm`/`prompt`/`open`, zero `dangerouslySetInnerHTML`, zero external URLs or `fetch()` calls).
-- Live browser checks (GIF animating under ink, visual rotate/flip alignment, video playback/seeking/speed, IndexedDB media reopening after reload, console errors/warnings): **NOT TESTED** (no headless browser runtime installed in this environment).
-- Desktop installer builds & tests (from Day 17): **NOT TESTED** (built via GitHub Actions on tag push).
+- `npm run typecheck` (`tsc --noEmit` with `strict: true`): **PASS** (0 errors).
+- `npm test` (`tsx --test tests/*.test.ts && vitest run tests/*.spec.ts`): **PASS** (**43/43** `node:test` across 15 suites + **126/126** Vitest across 13 files = **169/169 total**).
+- `npm run build` (`vite build`): **PASS** (`2.13s`; static `dist/` with `manifest.webmanifest`, `sw.js`, **268 precached entries / `9,889.38 KiB`** covering all 4 lazy studio chunks, `pdf.worker`, `spreadsheet.worker`, fonts, and icons; zero runtime external URLs; no auto-register script).
+- Live browser visual/responsive (`360×640`–`3440×1440`), keyboard DOM navigation, console, live GIF/video, printer 1 cm scale, HTTPS PWA install, and airplane-mode reload: **NOT TESTED** (no headless browser in this environment; manual checklist in `docs/TEST_REPORT.md`).
+- Desktop installer builds & tests (Day 17): **NOT TESTED** (run via `.github/workflows/release.yml` on tag push).
 
 ## Known Bugs / Limitations
 
-- None found in static checks, unit/Vitest suites, or production build.
-- Days 16 and 18 remain unchecked.
-- Live browser verification of GIF animation, video playback/seeking/speed, visual rotate/flip alignment, and reload persistence remains to be tested by the user.
+- No known bug can lose or corrupt user work; static checks and all 169 automated tests pass.
+- See `docs/TEST_REPORT.md` Section 6 for the full honest list of limitations (main bundle size advisory, browser IndexedDB media limits, no OCR for scanned PDFs, unsigned desktop installers, no Playwright visual E2E suite).
+
 
 

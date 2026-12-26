@@ -3,6 +3,7 @@ import { useEffect, useId, useState } from 'react';
 import { ColourPickerField } from '../../components/ColourPickerField.tsx';
 import { useProjects } from '../../app/ProjectContext.tsx';
 import { Logo } from '../../components/Logo.tsx';
+import { OfflineSettingsSection } from '../../components/PwaControls.tsx';
 import { evaluateColourContrast } from '../../settings/contrast.ts';
 import { DEFAULT_APP_NAME } from '../../settings/defaults.ts';
 import { useSettings } from '../../settings/SettingsContext.tsx';
@@ -17,13 +18,14 @@ import type {
   ToolbarIconSize,
 } from '../../types/index.ts';
 
-type SettingsTab = 'general' | 'appearance' | 'colours' | 'layout' | 'about';
+type SettingsTab = 'general' | 'appearance' | 'colours' | 'layout' | 'offline' | 'about';
 
 const SETTINGS_TABS: { id: SettingsTab; label: string }[] = [
   { id: 'general', label: 'General' },
   { id: 'appearance', label: 'Appearance' },
   { id: 'colours', label: 'Colours' },
   { id: 'layout', label: 'Layout & Type' },
+  { id: 'offline', label: 'Offline' },
   { id: 'about', label: 'About' },
 ];
 
@@ -649,7 +651,7 @@ export function SettingsWorkspace() {
           >
             <div className="flex flex-wrap items-center justify-between gap-2 py-3">
               <dt style={{ color: 'var(--color-muted-text)' }}>Build stage</dt>
-              <dd className="font-semibold tabular-nums">Day 17 of 18 (Desktop App & Release)</dd>
+              <dd className="font-semibold tabular-nums">Days 1–18 of 18 (Tested &amp; Polished)</dd>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 py-3">
               <dt style={{ color: 'var(--color-muted-text)' }}>Active theme</dt>
@@ -704,6 +706,8 @@ export function SettingsWorkspace() {
           </dl>
         </section>
       ) : null}
+
+      {activeTab === 'offline' ? <OfflineSettingsSection /> : null}
     </div>
   );
 }

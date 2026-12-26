@@ -8,6 +8,7 @@ import {
   Wifi,
   WifiOff,
 } from 'lucide-react';
+import { usePwa } from '../pwa/PwaContext.tsx';
 import { useSettings } from '../settings/SettingsContext.tsx';
 import { THEME_LABELS } from '../settings/themes.ts';
 import { getRouteMeta } from './navigation.ts';
@@ -37,6 +38,7 @@ export function StatusBar() {
     isOnline,
     retrySave,
   } = useProjects();
+  const { needRefresh, applyUpdate } = usePwa();
 
   const currentRoute = getRouteMeta(settings.activeRoute);
   const sidebarLabel =
@@ -128,6 +130,21 @@ export function StatusBar() {
           ·
         </span>
         <span className="hidden xl:inline whitespace-nowrap">{THEME_LABELS[resolvedTheme]}</span>
+
+        {needRefresh && !settings.panels.menuBarVisible ? (
+          <button
+            type="button"
+            onClick={() => void applyUpdate()}
+            className="inline-flex items-center gap-1 px-2 min-h-[26px] text-xs font-semibold control-surface cursor-pointer whitespace-nowrap"
+            style={{
+              backgroundColor: 'var(--color-primary)',
+              color: 'var(--color-primary-text)',
+            }}
+          >
+            <RefreshCw size={12} aria-hidden="true" />
+            <span>New version available</span>
+          </button>
+        ) : null}
       </div>
 
       <div className="flex items-center gap-0.5 shrink-0">

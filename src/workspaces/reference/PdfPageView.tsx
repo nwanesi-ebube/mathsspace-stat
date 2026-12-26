@@ -1,5 +1,5 @@
 import { StickyNote } from 'lucide-react';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { applyPartialEraser } from '../../engines/ink/eraser.ts';
 import { getCappedDpr, hitTestStroke } from '../../engines/ink/geometry.ts';
 import { drawStroke } from '../../engines/ink/renderer.ts';
@@ -91,7 +91,7 @@ interface PdfPageViewProps {
   ) => void;
 }
 
-export function PdfPageView({
+export const PdfPageView = memo(function PdfPageView({
   doc,
   scrollRootRef,
   pageNumber,
@@ -997,4 +997,4 @@ export function PdfPageView({
       </span>
     </div>
   );
-}
+});

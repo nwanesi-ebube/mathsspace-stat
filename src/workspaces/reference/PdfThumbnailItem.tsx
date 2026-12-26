@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import type { PdfRotation } from '../../engines/pdf/types.ts';
 import type { PDFDocumentProxy, RenderTask } from './pdfLoader.ts';
 
@@ -11,7 +11,7 @@ interface PdfThumbnailItemProps {
   onSelect: (pageNumber: number) => void;
 }
 
-export function PdfThumbnailItem({
+export const PdfThumbnailItem = memo(function PdfThumbnailItem({
   doc,
   pageNumber,
   rotation,
@@ -113,4 +113,4 @@ export function PdfThumbnailItem({
       </div>
     </button>
   );
-}
+});

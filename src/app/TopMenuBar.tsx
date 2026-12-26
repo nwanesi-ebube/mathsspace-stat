@@ -1,6 +1,7 @@
 import { Check, Menu, PanelRight, PanelRightClose } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Logo } from '../components/Logo.tsx';
+import { PwaHeaderActions } from '../components/PwaControls.tsx';
 import {
   DEFAULT_WORKSPACE_LAYOUT,
   SPLIT_PRESETS,
@@ -937,7 +938,8 @@ export function TopMenuBar({ onOpenMobileDrawer, mobileDrawerOpen }: TopMenuBarP
         </nav>
       </div>
 
-      <div className="flex items-center shrink-0">
+      <div className="flex items-center gap-1.5 shrink-0">
+        <PwaHeaderActions />
         <button
           type="button"
           onClick={togglePropertiesPanel}

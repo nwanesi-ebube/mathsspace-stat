@@ -9,7 +9,7 @@ import {
   SlidersHorizontal,
   Square,
 } from 'lucide-react';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ErrorBoundary } from '../../app/ErrorBoundary.tsx';
 import { getRouteMeta } from '../../app/navigation.ts';
 import { useProjects } from '../../app/ProjectContext.tsx';
@@ -32,39 +32,63 @@ import {
 } from '../../engines/layout/index.ts';
 import { useSettings } from '../../settings/SettingsContext.tsx';
 import type { StudioId } from '../../types/index.ts';
-import { DataStudio } from '../../workspaces/data/DataStudio.tsx';
-import { GraphStudio } from '../../workspaces/graph/GraphStudio.tsx';
-import { ReferenceStudio } from '../../workspaces/reference/ReferenceStudio.tsx';
-import { WritingStudio } from '../../workspaces/writing/WritingStudio.tsx';
+
+const LazyGraphStudio = lazy(() =>
+  import('../../workspaces/graph/GraphStudio.tsx').then((m) => ({ default: m.GraphStudio })),
+);
+const LazyDataStudio = lazy(() =>
+  import('../../workspaces/data/DataStudio.tsx').then((m) => ({ default: m.DataStudio })),
+);
+const LazyWritingStudio = lazy(() =>
+  import('../../workspaces/writing/WritingStudio.tsx').then((m) => ({ default: m.WritingStudio })),
+);
+const LazyReferenceStudio = lazy(() =>
+  import('../../workspaces/reference/ReferenceStudio.tsx').then((m) => ({
+    default: m.ReferenceStudio,
+  })),
+);
+
+function StudioLoadingFallback({ label }: { label: string }) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex-1 min-h-[200px] flex flex-col items-center justify-center gap-2 p-6 text-sm"
+      style={{
+        backgroundColor: 'var(--color-background)',
+        color: 'var(--color-muted-text)',
+      }}
+    >
+      <span className="font-semibold" style={{ color: 'var(--color-text)' }}>
+        Loading {label}…
+      </span>
+      <span className="text-xs">Preparing studio locally from this device.</span>
+    </div>
+  );
+}
 
 function renderStudioNode(studio: StudioId, onReturnHome: () => void) {
   const label = STUDIO_LABELS[studio];
+  let node: React.ReactNode;
   switch (studio) {
     case 'graph':
-      return (
-        <ErrorBoundary studioName={label} onReturnHome={onReturnHome}>
-          <GraphStudio />
-        </ErrorBoundary>
-      );
+      node = <LazyGraphStudio />;
+      break;
     case 'data':
-      return (
-        <ErrorBoundary studioName={label} onReturnHome={onReturnHome}>
-          <DataStudio />
-        </ErrorBoundary>
-      );
+      node = <LazyDataStudio />;
+      break;
     case 'writing':
-      return (
-        <ErrorBoundary studioName={label} onReturnHome={onReturnHome}>
-          <WritingStudio />
-        </ErrorBoundary>
-      );
+      node = <LazyWritingStudio />;
+      break;
     case 'reference':
-      return (
-        <ErrorBoundary studioName={label} onReturnHome={onReturnHome}>
-          <ReferenceStudio />
-        </ErrorBoundary>
-      );
+      node = <LazyReferenceStudio />;
+      break;
   }
+  return (
+    <ErrorBoundary studioName={label} onReturnHome={onReturnHome}>
+      <Suspense fallback={<StudioLoadingFallback label={label} />}>{node}</Suspense>
+    </ErrorBoundary>
+  );
 }
 
 const MemoStudioBody = React.memo(function MemoStudioBody({

@@ -1,6 +1,7 @@
 import { AppShell } from './app/AppShell.tsx';
-import { ProjectProvider } from './app/ProjectContext.tsx';
+import { ProjectProvider, useProjects } from './app/ProjectContext.tsx';
 import { SplitWorkspace } from './components/layout/SplitWorkspace.tsx';
+import { PwaProvider } from './pwa/PwaContext.tsx';
 import { SettingsProvider, useSettings } from './settings/SettingsContext.tsx';
 import { HomeWorkspace } from './workspaces/home/HomeWorkspace.tsx';
 import { SettingsWorkspace } from './workspaces/settings/SettingsWorkspace.tsx';
@@ -17,13 +18,29 @@ function ActiveWorkspace() {
   return <SplitWorkspace activeRouteStudio={settings.activeRoute} />;
 }
 
+function AppWithPwa() {
+  const { activeProject, saveNow } = useProjects();
+
+  return (
+    <PwaProvider
+      onBeforeReload={async () => {
+        if (activeProject) {
+          await saveNow();
+        }
+      }}
+    >
+      <AppShell>
+        <ActiveWorkspace />
+      </AppShell>
+    </PwaProvider>
+  );
+}
+
 export default function App() {
   return (
     <SettingsProvider>
       <ProjectProvider>
-        <AppShell>
-          <ActiveWorkspace />
-        </AppShell>
+        <AppWithPwa />
       </ProjectProvider>
     </SettingsProvider>
   );

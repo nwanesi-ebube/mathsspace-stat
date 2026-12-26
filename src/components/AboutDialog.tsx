@@ -42,7 +42,7 @@ export function AboutDialog() {
       >
         <div className="flex items-center justify-between gap-4 py-2.5">
           <dt style={{ color: 'var(--color-muted-text)' }}>Current stage</dt>
-          <dd className="font-semibold tabular-nums">Day 17 of 18</dd>
+          <dd className="font-semibold tabular-nums">Days 1–18 of 18 (Complete)</dd>
         </div>
         <div className="flex items-center justify-between gap-4 py-2.5">
           <dt style={{ color: 'var(--color-muted-text)' }}>Active theme</dt>

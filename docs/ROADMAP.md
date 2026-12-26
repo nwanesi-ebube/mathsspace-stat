@@ -15,6 +15,6 @@
 13. `[x]` Image, GIF, audio and video viewer
 14. `[x]` Split screen and floating dockable toolbar, shortcuts
 15. `[x]` .mathspace project files, PDF/PNG/SVG export, print preview
-16. `[ ]` PWA and offline support
+16. `[x]` PWA and offline support
 17. `[x]` Electron desktop app and GitHub Actions release
-18. `[ ]` Full testing, accessibility, performance, polish
+18. `[x]` Full testing, accessibility, performance, polish
