@@ -29,10 +29,10 @@ import {
   exportDatasetToCsv,
   exportDatasetToXlsxBuffer,
   printFrequencyTable,
-  triggerFileDownload,
 } from '../../exporters/index.ts';
 import { detectFileFormat } from '../../importers/index.ts';
 import { useSettings } from '../../settings/SettingsContext.tsx';
+import { saveBytesWithFallback } from '../../storage/fileAccess.ts';
 import {
   createDataset,
   generateId,
@@ -611,8 +611,15 @@ export function DataStudio() {
     setExportMenuOpen(false);
     const csv = exportDatasetToCsv(activeDataset);
     const fileName = buildExportFileName(activeDataset.name, 'csv');
-    triggerFileDownload(csv, fileName, 'text/csv;charset=utf-8');
-    pushToast(`Exported "${fileName}".`);
+    const bytes = new TextEncoder().encode(csv);
+    void saveBytesWithFallback(bytes, {
+      suggestedName: fileName,
+      mimeType: 'text/csv;charset=utf-8',
+      description: 'CSV spreadsheet',
+      extensions: ['.csv'],
+    }).then((res) => {
+      if (res !== 'cancelled') pushToast(`Exported "${fileName}".`);
+    });
   }, [activeDataset, pushToast]);
 
   const handleExportXlsx = useCallback(() => {
@@ -620,12 +627,14 @@ export function DataStudio() {
     setExportMenuOpen(false);
     const bytes = exportDatasetToXlsxBuffer(activeDataset);
     const fileName = buildExportFileName(activeDataset.name, 'xlsx');
-    triggerFileDownload(
-      bytes.buffer as ArrayBuffer,
-      fileName,
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    );
-    pushToast(`Exported "${fileName}".`);
+    void saveBytesWithFallback(bytes, {
+      suggestedName: fileName,
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      description: 'Excel workbook',
+      extensions: ['.xlsx'],
+    }).then((res) => {
+      if (res !== 'cancelled') pushToast(`Exported "${fileName}".`);
+    });
   }, [activeDataset, pushToast]);
 
   const handlePrintFrequencyTable = useCallback(() => {

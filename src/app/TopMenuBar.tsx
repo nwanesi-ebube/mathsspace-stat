@@ -1,4 +1,4 @@
-import { Check, Menu, PanelRight, PanelRightClose } from 'lucide-react';
+import { Check, Maximize2, Menu, Minimize2, PanelRight, PanelRightClose } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Logo } from '../components/Logo.tsx';
 import { PwaHeaderActions } from '../components/PwaControls.tsx';
@@ -76,6 +76,21 @@ export function TopMenuBar({ onOpenMobileDrawer, mobileDrawerOpen }: TopMenuBarP
   } = useProjects();
 
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen?.().catch(() => undefined);
+    } else {
+      void document.documentElement.requestFullscreen?.().catch(() => undefined);
+    }
+  };
   const barRef = useRef<HTMLElement>(null);
   const triggerRefs = useRef<Record<MenuKey, HTMLButtonElement | null>>({
     file: null,
@@ -940,6 +955,31 @@ export function TopMenuBar({ onOpenMobileDrawer, mobileDrawerOpen }: TopMenuBarP
 
       <div className="flex items-center gap-1.5 shrink-0">
         <PwaHeaderActions />
+        <button
+          type="button"
+          onClick={toggleFullscreen}
+          aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
+          aria-pressed={isFullscreen}
+          title={isFullscreen ? 'Exit full screen' : 'Full screen'}
+          className="inline-flex items-center justify-center gap-1.5 px-2 min-h-[44px] min-w-[44px] text-sm font-medium control-surface app-transition cursor-pointer whitespace-nowrap"
+          style={{
+            backgroundColor: isFullscreen ? 'var(--color-hover-surface)' : 'transparent',
+            color: 'var(--color-text)',
+          }}
+        >
+          {isFullscreen ? (
+            <Minimize2
+              style={{ width: 'var(--toolbar-icon-size)', height: 'var(--toolbar-icon-size)' }}
+              aria-hidden="true"
+            />
+          ) : (
+            <Maximize2
+              style={{ width: 'var(--toolbar-icon-size)', height: 'var(--toolbar-icon-size)' }}
+              aria-hidden="true"
+            />
+          )}
+          <span className="hidden xl:inline">{isFullscreen ? 'Exit full screen' : 'Full screen'}</span>
+        </button>
         <button
           type="button"
           onClick={togglePropertiesPanel}

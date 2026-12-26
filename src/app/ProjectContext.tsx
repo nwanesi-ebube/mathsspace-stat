@@ -31,6 +31,7 @@ import {
   createDefaultGraphPage,
   createProjectRecord,
   generateId,
+  getDesktopBridge,
   getStorageAdapter,
   sanitiseProjectTitle,
 } from '../storage/index.ts';
@@ -193,6 +194,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
 
   const pendingProjectRef = useRef<ProjectRecord | null>(null);
   const activeProjectRef = useRef<ProjectRecord | null>(null);
+  const inFlightSaveRef = useRef<Promise<boolean> | null>(null);
   const saveTimerRef = useRef<number | null>(null);
   const hydratedRef = useRef(false);
   const lockManagerRef = useRef<ReturnType<typeof createProjectTabLockManager> | null>(null);
@@ -232,40 +234,50 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
 
   const commitSave = useCallback(
     async (projectToSave: ProjectRecord): Promise<boolean> => {
-      const adapter = getStorageAdapter();
-      setSaveStatus('saving');
-      setSaveError(null);
-      try {
-        const saved = await adapter.saveProject(projectToSave);
-        // Only mark pending cleared if no newer edit arrived while the transaction was in flight.
-        if (pendingProjectRef.current?.updatedAt === projectToSave.updatedAt) {
-          pendingProjectRef.current = null;
-        }
-        setAllProjects((prev) => {
-          const exists = prev.some((p) => p.id === saved.id);
-          const next = exists
-            ? prev.map((p) => (p.id === saved.id ? saved : p))
-            : [saved, ...prev];
-          return [...next].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
-        });
-        setSaveStatus('saved');
-        setLastSavedAt(saved.updatedAt);
+      const task = (async (): Promise<boolean> => {
+        const adapter = getStorageAdapter();
+        setSaveStatus('saving');
+        setSaveError(null);
+        try {
+          const saved = await adapter.saveProject(projectToSave);
+          // Only mark pending cleared if no newer edit arrived while the transaction was in flight.
+          if (pendingProjectRef.current?.updatedAt === projectToSave.updatedAt) {
+            pendingProjectRef.current = null;
+          }
+          setAllProjects((prev) => {
+            const exists = prev.some((p) => p.id === saved.id);
+            const next = exists
+              ? prev.map((p) => (p.id === saved.id ? saved : p))
+              : [saved, ...prev];
+            return [...next].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+          });
+          setSaveStatus('saved');
+          setLastSavedAt(saved.updatedAt);
 
-        // Background recovery snapshot check (at most once every 5 minutes, last 10 kept).
-        const createdSnap = await adapter.maybeCreateSnapshot(saved);
-        if (createdSnap && activeProjectRef.current?.id === saved.id) {
-          await refreshSnapshots(saved.id);
+          // Background recovery snapshot check (at most once every 5 minutes, last 10 kept).
+          const createdSnap = await adapter.maybeCreateSnapshot(saved);
+          if (createdSnap && activeProjectRef.current?.id === saved.id) {
+            await refreshSnapshots(saved.id);
+          }
+          void refreshStorageUsage();
+          return true;
+        } catch (err) {
+          const message =
+            err instanceof Error && err.message
+              ? err.message
+              : 'Unable to write to local IndexedDB storage.';
+          setSaveStatus('error');
+          setSaveError(message);
+          return false;
         }
-        void refreshStorageUsage();
-        return true;
-      } catch (err) {
-        const message =
-          err instanceof Error && err.message
-            ? err.message
-            : 'Unable to write to local IndexedDB storage.';
-        setSaveStatus('error');
-        setSaveError(message);
-        return false;
+      })();
+      inFlightSaveRef.current = task;
+      try {
+        return await task;
+      } finally {
+        if (inFlightSaveRef.current === task) {
+          inFlightSaveRef.current = null;
+        }
       }
     },
     [refreshSnapshots, refreshStorageUsage],
@@ -275,6 +287,9 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     if (saveTimerRef.current !== null) {
       window.clearTimeout(saveTimerRef.current);
       saveTimerRef.current = null;
+    }
+    if (inFlightSaveRef.current) {
+      await inFlightSaveRef.current.catch(() => false);
     }
     const pending = pendingProjectRef.current;
     if (!pending) {
@@ -314,6 +329,13 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener('offline', goOffline);
     };
   }, []);
+
+  // Electron desktop close hook: wait until pending/in-flight autosave finishes.
+  useEffect(() => {
+    const desktop = getDesktopBridge();
+    if (!desktop) return;
+    desktop.onBeforeClose(() => flushPendingSave());
+  }, [flushPendingSave]);
 
   // Multi-tab lock manager.
   useEffect(() => {

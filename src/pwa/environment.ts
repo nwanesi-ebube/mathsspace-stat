@@ -120,7 +120,7 @@ export function detectPwaEnvironment(): PwaEnvironmentSnapshot {
   }
 
   const hasElectronBridge = Boolean(
-    (window as unknown as { mathspaceDesktop?: unknown }).mathspaceDesktop,
+    (window as unknown as { desktop?: unknown }).desktop,
   );
 
   return {

@@ -14,6 +14,8 @@ import {
   sliceWorksheetRows,
   type ParsedWorkbook,
 } from '../../importers/index.ts';
+import { getDesktopBridge } from '../../storage/desktopAdapter.ts';
+import { openFileWithFallback } from '../../storage/fileAccess.ts';
 import type { DatasetMode } from '../../types/index.ts';
 
 interface ImportSpreadsheetModalProps {
@@ -127,6 +129,24 @@ export function ImportSpreadsheetModal({
       setIsParsing(false);
     }
   }, []);
+
+  const triggerChooseFile = useCallback(() => {
+    if (getDesktopBridge()) {
+      void openFileWithFallback({
+        description: 'Spreadsheets (XLSX, XLS, CSV)',
+        extensions: ['.xlsx', '.xlsm', '.xls', '.csv', '.tsv'],
+        accept: '.xlsx,.xlsm,.xls,.csv,.tsv',
+      }).then((picked) => {
+        if (!picked) return;
+        const copy = new Uint8Array(picked.bytes.byteLength);
+        copy.set(picked.bytes);
+        const file = new File([copy], picked.name);
+        void loadFile(file);
+      });
+      return;
+    }
+    fileInputRef.current?.click();
+  }, [loadFile]);
 
   useEffect(() => {
     if (!open) {
@@ -345,7 +365,7 @@ export function ImportSpreadsheetModal({
                 </div>
                 <button
                   type="button"
-                  onClick={() => fileInputRef.current?.click()}
+                  onClick={triggerChooseFile}
                   className="inline-flex items-center gap-2 px-5 min-h-[42px] text-sm font-semibold control-surface cursor-pointer mt-1"
                   style={{
                     backgroundColor: 'var(--color-primary)',
@@ -394,7 +414,7 @@ export function ImportSpreadsheetModal({
             </div>
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={triggerChooseFile}
               className="text-xs font-semibold underline cursor-pointer"
               style={{ color: 'var(--color-primary)' }}
             >

@@ -30,13 +30,9 @@ export type {
   SnapshotOptions,
 } from './StorageAdapter.ts';
 export type {
-  DesktopMenuAction,
-  DesktopPickedFile,
-  DesktopRecentFile,
-  DesktopSavePayload,
-  DesktopSaveResult,
+  DesktopBridge,
+  DesktopOpenedFile,
   DesktopStorageAdapter,
-  MathspaceDesktopBridge,
 } from './desktopAdapter.ts';
 export {
   createDesktopAdapter,

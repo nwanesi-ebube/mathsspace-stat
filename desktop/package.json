@@ -2,107 +2,32 @@
   "name": "mathspace-studio-desktop",
   "productName": "MathSpace Studio",
   "version": "1.0.0",
-  "description": "Offline-first mathematics workspace for desktop (Graph, Data, Writing, and Reference studios).",
-  "author": "MathSpace Studio Contributors",
-  "license": "MIT",
+  "description": "Offline mathematics workspace",
+  "author": "MathSpace Studio",
   "private": true,
   "main": "main.cjs",
   "scripts": {
-    "start": "electron .",
-    "check": "node --check main.cjs && node --check preload.cjs && node --check fileStore.cjs",
-    "dist:win": "electron-builder --win --x64 --publish never",
-    "dist:mac": "electron-builder --mac --publish never",
-    "dist:linux": "electron-builder --linux AppImage --x64 --publish never",
-    "dist": "electron-builder --publish never"
+    "prepare-app": "node scripts/prepare.cjs",
+    "start": "npm run prepare-app && electron .",
+    "dist:win": "npm run prepare-app && electron-builder --win --x64 --publish never"
   },
   "devDependencies": {
-    "electron": "45.8.2",
-    "electron-builder": "26.18.0"
+    "@resvg/resvg-js": "^2.6.2",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
   },
   "build": {
-    "appId": "org.mathspace.studio",
+    "appId": "com.mathspacestudio.desktop",
     "productName": "MathSpace Studio",
-    "copyright": "Copyright © MathSpace Studio Contributors",
-    "asar": true,
-    "directories": {
-      "output": "release",
-      "buildResources": "assets"
-    },
-    "files": [
-      "main.cjs",
-      "preload.cjs",
-      "fileStore.cjs",
-      "package.json",
-      "assets/**/*",
-      {
-        "from": "../dist",
-        "to": "dist",
-        "filter": [
-          "**/*"
-        ]
-      }
-    ],
-    "fileAssociations": [
-      {
-        "ext": "mathspace",
-        "name": "MathSpace Studio Project",
-        "description": "MathSpace Studio project archive",
-        "role": "Editor",
-        "icon": "assets/icon.png"
-      }
-    ],
-    "win": {
-      "icon": "assets/icon.png",
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "artifactName": "${productName}-${version}-win-${arch}-${target}.${ext}"
-    },
+    "directories": { "output": "release", "buildResources": "build" },
+    "files": ["main.cjs", "preload.cjs", "web/**/*", "package.json"],
+    "win": { "target": ["nsis", "portable"] },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "MathSpace Studio",
-      "uninstallDisplayName": "MathSpace Studio"
+      "artifactName": "MathSpace-Studio-Setup-${version}.${ext}"
     },
-    "portable": {
-      "artifactName": "${productName}-${version}-win-${arch}-portable.${ext}"
-    },
-    "mac": {
-      "icon": "assets/icon.png",
-      "category": "public.app-category.education",
-      "target": [
-        {
-          "target": "dmg"
-        }
-      ],
-      "artifactName": "${productName}-${version}-mac-${arch}.${ext}"
-    },
-    "linux": {
-      "icon": "assets/icon.png",
-      "category": "Education",
-      "target": [
-        {
-          "target": "AppImage",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "artifactName": "${productName}-${version}-linux-${arch}.${ext}"
-    }
+    "portable": { "artifactName": "MathSpace-Studio-Portable-${version}.${ext}" }
   }
 }

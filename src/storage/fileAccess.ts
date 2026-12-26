@@ -75,19 +75,8 @@ export async function saveBytesWithFallback(
 ): Promise<'saved' | 'downloaded' | 'cancelled'> {
   const desktop = getDesktopBridge();
   if (desktop) {
-    const result = await desktop.saveAsFile({
-      filename: options.suggestedName,
-      bytes,
-      mimeType: options.mimeType,
-      filters: [
-        {
-          name: options.description,
-          extensions: options.extensions.map((ext) => ext.replace(/^\./, '')),
-        },
-      ],
-    });
-    if (result.cancelled) return 'cancelled';
-    return result.saved ? 'saved' : 'cancelled';
+    const savedName = await desktop.saveFile(options.suggestedName, bytes);
+    return savedName !== null ? 'saved' : 'cancelled';
   }
 
   const win = typeof window !== 'undefined' ? (window as PickerWindow) : null;
@@ -131,19 +120,13 @@ export async function openFileWithFallback(
 ): Promise<PickedFileResult | null> {
   const desktop = getDesktopBridge();
   if (desktop) {
-    const picked = await desktop.openFile({
-      filters: [
-        {
-          name: options.description,
-          extensions: options.extensions.map((ext) => ext.replace(/^\./, '')),
-        },
-      ],
-    });
+    const picked = await desktop.openFile();
     if (!picked) return null;
+    const bytes = new Uint8Array(picked.data);
     return {
       name: picked.name,
-      size: picked.size,
-      bytes: new Uint8Array(picked.data),
+      size: bytes.byteLength,
+      bytes,
     };
   }
 

@@ -41,37 +41,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     togglePropertiesPanel,
     updateQuickToolbar,
     openShortcutsDialog,
-    openAboutDialog,
     pushToast,
   } = useSettings();
-  const { openDialog, saveNow, saveMathspaceFile, activeProject, updateActiveProjectLayout } =
+  const { openDialog, saveNow, activeProject, updateActiveProjectLayout } =
     useProjects();
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
-  // Connect Electron desktop application menu accelerators (Ctrl+N, Ctrl+O, Ctrl+S, etc.).
+  // In the desktop app (where the native menu is removed), handle Ctrl+N directly
+  // alongside Ctrl+S and Ctrl+O handled by the global shortcut dispatcher.
   useEffect(() => {
-    const bridge = getDesktopBridge();
-    if (!bridge) return;
-    return bridge.onMenuAction((action) => {
-      switch (action) {
-        case 'new-project':
+    if (!getDesktopBridge()) return;
+    const handleDesktopNew = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey) {
+        const key = event.key.toLowerCase();
+        if (key === 'n') {
+          event.preventDefault();
           openDialog('new');
-          break;
-        case 'open-project':
-          openDialog('open');
-          break;
-        case 'save-project':
-          if (activeProject) void saveNow();
-          break;
-        case 'save-as-project':
-          void saveMathspaceFile('save-as');
-          break;
-        case 'about':
-          openAboutDialog();
-          break;
+        }
       }
-    });
-  }, [activeProject, openAboutDialog, openDialog, saveMathspaceFile, saveNow]);
+    };
+    window.addEventListener('keydown', handleDesktopNew);
+    return () => window.removeEventListener('keydown', handleDesktopNew);
+  }, [openDialog]);
 
   // Global editable keyboard shortcut dispatcher.
   useEffect(() => {
