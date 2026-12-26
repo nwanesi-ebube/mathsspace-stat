@@ -11,8 +11,8 @@
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "test:unit": "tsx --test tests/*.test.ts",
-    "test:stats": "vitest run tests/*.spec.ts",
-    "test": "tsx --test tests/*.test.ts && vitest run tests/*.spec.ts"
+    "test:stats": "vitest run .spec.ts",
+    "test": "tsx --test tests/*.test.ts && vitest run .spec.ts"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^5.3.1",

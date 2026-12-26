@@ -23,7 +23,9 @@ jobs:
           node-version: 24
 
       - name: Install web app
-        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+        run: |
+          rm -rf node_modules package-lock.json
+          npm install --no-audit --no-fund
 
       - name: Check and build web app
         run: |
@@ -38,7 +40,9 @@ jobs:
 
       - name: Install desktop tools
         working-directory: desktop
-        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+        run: |
+          rm -rf node_modules package-lock.json
+          npm install --no-audit --no-fund
 
       - name: Build installer and portable app
         working-directory: desktop
